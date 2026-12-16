@@ -91,6 +91,11 @@ h1 { font-family: Georgia, "Malgun Gothic", serif; font-size: 26px; letter-spaci
 .cname { font-family: Georgia, "Malgun Gothic", serif; font-size: min(3.6vw, 15px); color: var(--gold); margin: 4px 0; }
 .benefit { font-family: Georgia, "Malgun Gothic", serif; font-size: min(5.2vw, 22px); font-weight: 700; line-height: 1.3; color: #fff4d6; }
 .slot.focus .benefit { font-size: min(9vw, 34px); }
+/* 카드 뒷면: 큰 할인율 + 작은 한 줄 + 행운 문구 */
+.sub { font-size: min(2.6vw, 10px); white-space: nowrap; color: #f7e7c0; margin-top: 6px; }
+.lucky { font-size: min(2.6vw, 10px); line-height: 1.5; color: var(--gold); margin-top: 8px; word-break: keep-all; }
+.slot.focus .sub { font-size: 13px; }
+.slot.focus .lucky { font-size: 14px; }
 .slot.focus .cname { font-size: min(5vw, 20px); }
 .slot.focus .num { font-size: min(5.5vw, 22px); }
 .star { color: var(--gold); font-size: 14px; letter-spacing: 4px; }
@@ -154,10 +159,10 @@ h1 { font-family: Georgia, "Malgun Gothic", serif; font-size: 26px; letter-spaci
 const API_URL = 'https://script.google.com/macros/s/AKfycbxK6KrcjDqma63C1GkCuDB0BTP7JT_vmtBJ4Vg2C7PkK3V4mDdlirSQMeYqaeZ0Q_Odog/exec';
 // 테스트 모드에서만 쓰는 값입니다. 실제 확률의 기준은 서버(Code.gs)의 CONFIG입니다.
 const DEMO_CARDS = [
-  { id: 1, name: '붉은 양의 축복', benefit: '2-3회권 20% 할인', prob: 20, miss: false },
-  { id: 2, name: '달빛 양', benefit: '2-3회권 10% 할인', prob: 15, miss: false },
-  { id: 3, name: '들판의 양', benefit: '2-3회권 5% 할인', prob: 40, miss: false },
-  { id: 4, name: '새벽의 양', benefit: '정상가 (꽝)', prob: 25, miss: true }
+  { id: 1, name: '달빛 양', benefit: '10% 할인', sub: '2-3회권 최대 4인 할인', lucky: '작은 액, 오늘 가볍게 털어내요', prob: 50, miss: false },
+  { id: 2, name: '들판의 양', benefit: '20% 할인', sub: '2-3회권 최대 4인 할인', lucky: '올해 액운, 든든하게 막아 드려요', prob: 49, miss: false },
+  { id: 3, name: '새벽의 양', benefit: '30% 할인', sub: '2-3회권 최대 4인 할인', lucky: '액을 밀어내는 붉은 기운이 함께해요', prob: 0.9, miss: false },
+  { id: 4, name: '붉은 양의 축복', benefit: '50% 할인', sub: '2-3회권 최대 4인 할인', lucky: '가장 큰 액까지 물리친 올해의 행운', prob: 0.1, miss: false }
 ];
 const DEMO_START = '2027-01-01', DEMO_END = '2027-01-31';
 const DEVICE_KEY = 'ganghwa_amulet_device';
@@ -212,9 +217,9 @@ function buildCards(cards) {
     front.appendChild(el('div', 'mark', '✦'));
     const back = el('div', 'face back');
     back.appendChild(el('div', 'num', ROMAN[i] || ''));
-    back.appendChild(el('div', 'cname', ''));
     back.appendChild(el('div', 'benefit', ''));
-    back.appendChild(el('div', 'star', '✦ ✦ ✦'));
+    back.appendChild(el('div', 'sub', ''));
+    back.appendChild(el('div', 'lucky', ''));
     const flow = el('div', 'flow');
     const track = el('div', 'track');
     const phrase = '캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · '.repeat(2);
@@ -299,8 +304,9 @@ function fillBack(slot, card) {
   const i = Number(slot.dataset.index);
   const back = slot.querySelector('.back');
   back.querySelector('.num').textContent = ROMAN[i] || '';
-  back.querySelector('.cname').textContent = card.name;
   back.querySelector('.benefit').textContent = card.benefit;
+  back.querySelector('.sub').textContent = card.sub || '';
+  back.querySelector('.lucky').textContent = card.lucky || '';
 }
 
 function showResult(res) {
