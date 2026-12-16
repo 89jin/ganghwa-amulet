@@ -94,6 +94,11 @@ h1 { font-family: Georgia, "Malgun Gothic", serif; font-size: 26px; letter-spaci
 .slot.focus .cname { font-size: min(5vw, 20px); }
 .slot.focus .num { font-size: min(5.5vw, 22px); }
 .star { color: var(--gold); font-size: 14px; letter-spacing: 4px; }
+/* 뽑은 카드 위로 흐르는 글자 */
+.flow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.flow .track { position: absolute; top: 50%; left: 0; display: flex; width: max-content; transform: rotate(-20deg); animation: flowTick 14s linear infinite; }
+.flow span { flex: none; white-space: nowrap; font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #fff4d6aa; padding-right: 1.5em; }
+@keyframes flowTick { from { transform: rotate(-20deg) translateX(0); } to { transform: rotate(-20deg) translateX(-50%); } }
 
 /* 결과 패널 */
 .result {
@@ -122,7 +127,7 @@ h1 { font-family: Georgia, "Malgun Gothic", serif; font-size: 26px; letter-spaci
 <body>
 <div class="wrap">
   <img class="logo" src="assets/logo_ko.png" alt="강화루지">
-  <div class="ticker" aria-hidden="true"><div class="track"><span>강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · </span><span>강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · </span></div></div>
+  <div class="ticker" aria-hidden="true"><div class="track"><span>캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · 캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · </span><span>캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · 캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · </span></div></div>
   <h1>2027 새해 액막이</h1>
   <p class="sub">카드 한 장을 골라 올해의 액을 걷어내 보세요.<br>뽑은 카드의 혜택은 매표소에서 바로 쓸 수 있습니다.</p>
   <div id="notice" class="notice"></div>
@@ -210,6 +215,13 @@ function buildCards(cards) {
     back.appendChild(el('div', 'cname', ''));
     back.appendChild(el('div', 'benefit', ''));
     back.appendChild(el('div', 'star', '✦ ✦ ✦'));
+    const flow = el('div', 'flow');
+    const track = el('div', 'track');
+    const phrase = '캡처 화면은 사용할 수 없습니다 · 매표소에서 이 화면을 직원에게 보여 주세요 · '.repeat(2);
+    track.appendChild(el('span', '', phrase));
+    track.appendChild(el('span', '', phrase));
+    flow.appendChild(track);
+    back.appendChild(flow);
     flipper.appendChild(front);
     flipper.appendChild(back);
     slot.appendChild(flipper);
@@ -241,7 +253,7 @@ async function loadConfig() {
       if (i !== idx) s.classList.add('gone');
     });
     fillBack(slots[idx], saved.card);
-    slots[idx].classList.add('flip');
+    slots[idx].classList.add('flip', 'focus');
     showResult(Object.assign({}, saved, { already: true }));
     return;
   }
@@ -306,9 +318,9 @@ function showResult(res) {
     how.textContent = note;
   } else {
     title.textContent = res.card.benefit;
-    text.textContent = '매표소에서 이 화면과 아래 코드를 직원에게 보여 주세요.';
-    codeBox.textContent = res.code;
-    codeBox.style.display = 'block';
+    text.textContent = '매표소에서 이 화면을 직원에게 보여 주세요.';
+    codeBox.textContent = '';
+    codeBox.style.display = 'none';
     how.textContent = note || ('사용 기간 2027.1.1 ~ ' + (res.endDate || CFG.endDate).replace(/-/g, '.') + ' · 현장 사용 · 1회 사용 · 온라인 예약 불가');
   }
   box.classList.add('show');
@@ -342,8 +354,7 @@ async function pick(slot) {
   slot.classList.add('flip');
   await wait(950);
   saveResult(res);
-  // 뽑은 카드는 확대 상태를 풀어 제자리로 돌리고, 나머지 카드는 사라지게 한다
-  slot.classList.remove('focus');
+  // 뽑은 카드는 화면 가운데에 그대로 두고, 나머지 카드는 사라지게 한다
   document.querySelectorAll('.slot').forEach((s) => {
     s.classList.remove('dim');
     if (s !== slot) s.classList.add('gone');
