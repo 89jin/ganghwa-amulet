@@ -111,11 +111,18 @@ h1 { font-family: Georgia, "Malgun Gothic", serif; font-size: 26px; letter-spaci
 .small { font-size: 12px; color: #cdbbe3; }
 .prob { margin-top: 18px; font-size: 12px; line-height: 1.8; color: #cdbbe3; }
 .foot { margin-top: 18px; font-size: 12px; color: #bba8d6; line-height: 1.7; }
+
+/* 로고 아래로 한 줄 흐르는 문구 */
+.ticker { overflow: hidden; white-space: nowrap; max-width: 460px; margin: 0 auto 14px; font-size: 12px; letter-spacing: 3px; color: var(--gold); }
+.ticker .track { display: flex; width: max-content; animation: tick 24s linear infinite; }
+.ticker span { display: block; flex: none; padding-right: 2.5em; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <img class="logo" src="assets/logo_ko.png" alt="강화루지">
+  <div class="ticker" aria-hidden="true"><div class="track"><span>강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · </span><span>강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · 강화루지 2027 새해 액막이 · </span></div></div>
   <h1>2027 새해 액막이</h1>
   <p class="sub">카드 한 장을 골라 올해의 액을 걷어내 보세요.<br>뽑은 카드의 혜택은 매표소에서 바로 쓸 수 있습니다.</p>
   <div id="notice" class="notice"></div>
